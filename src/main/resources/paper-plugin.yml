@@ -1,0 +1,8 @@
+name: ZeroSpawn
+version: '${version}'
+main: mino.dx.curseletcraft.zerospawn.ZeroSpawn
+api-version: '26.3'
+load: STARTUP
+authors: [ MinoMC_YTB, CurseletCraft, ConnyAI, ZeroArchiveLabs ]
+website: https://minomc.io.vn/info
+folia-supported: true
