@@ -21,7 +21,7 @@ public final class PlayerListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
-        if (this.plugin.getConfig().getBoolean("teleport.cancel-on-move", true) && this.plugin.teleports().movedTooFar(player, event.getTo())) {
+        if (this.plugin.isCancelOnMove() && this.plugin.teleports().movedTooFar(player, event.getTo())) {
             this.plugin.teleports().cancel(player, "teleport-cancelled-move");
         }
 
@@ -34,7 +34,7 @@ public final class PlayerListener implements Listener {
     public void onDamage(EntityDamageEvent event) {
         Entity var3 = event.getEntity();
         if (var3 instanceof Player player) {
-            if (this.plugin.getConfig().getBoolean("teleport.cancel-on-damage", true) && this.plugin.teleports().isWaiting(player)) {
+            if (this.plugin.isCancelOnDamage() && this.plugin.teleports().isWaiting(player)) {
                 this.plugin.teleports().cancel(player, "teleport-cancelled-damage");
             }
         }
@@ -44,6 +44,7 @@ public final class PlayerListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         this.plugin.teleports().cancel(event.getPlayer(), (String)null);
+        this.plugin.teleports().saveCooldowns(); // giữ cooldown sống qua rejoin
     }
 
     @EventHandler
