@@ -24,25 +24,24 @@ public final class SpawnCommand implements BasicCommand {
     @Override
     public void execute(@NonNull CommandSourceStack commandSourceStack, String @NonNull [] args) {
         CommandSender sender = commandSourceStack.getSender();
-        Messages msg = this.plugin.messages();
         if (args.length > 0) {
             if (!sender.hasPermission("setspawn.spawn.others")) {
-                msg.send(sender, "no-permission");
+                Messages.sendComponent(sender, "no-permission");
             } else {
                 Player target = Bukkit.getPlayerExact(args[0]);
                 if (target == null) {
-                    msg.send(sender, "player-not-found", "{player}", args[0]);
+                    Messages.sendComponent(sender, "player-not-found", "{player}", args[0]);
                 } else {
                     this.plugin.teleports().teleportNow(target);
                     if (target != sender) {
-                        msg.send(sender, "teleported-other", "{player}", target.getName());
+                        Messages.sendComponent(sender, "teleported-other", "{player}", target.getName());
                     }
                 }
             }
         } else if (sender instanceof Player player) {
             this.plugin.teleports().start(player);
         } else {
-            msg.send(sender, "players-only");
+            Messages.sendComponent(sender, "players-only");
         }
     }
 
