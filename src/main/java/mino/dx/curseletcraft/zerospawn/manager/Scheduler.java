@@ -78,7 +78,6 @@ public final class Scheduler {
                 if (scheduled != null) {
                     invoke(this.cancelTask, scheduled);
                 }
-
             };
         }
     }
@@ -96,7 +95,6 @@ public final class Scheduler {
                     if (Boolean.TRUE.equals(success)) {
                         this.run(player, onSuccess);
                     }
-
                 });
             });
         }

@@ -62,7 +62,6 @@ public final class SpawnStore {
         if (this.plugin.getConfig().getBoolean("spawn.set-world-spawn", true)) {
             world.setSpawnLocation(location);
         }
-
     }
 
     public Location get() {

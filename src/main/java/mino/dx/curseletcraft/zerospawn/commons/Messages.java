@@ -12,13 +12,12 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
-// toàn bộ method là static — nạp bằng Messages.initialize(plugin) trong onEnable
+@SuppressWarnings("unused")
 public final class Messages {
     private static File file;
     private static YamlConfiguration config;
 
-    private Messages() {
-    }
+    private Messages() {}
 
     public static void initialize(ZeroSpawn plugin) {
         Messages.file = new File(plugin.getDataFolder(), "messages.yml");

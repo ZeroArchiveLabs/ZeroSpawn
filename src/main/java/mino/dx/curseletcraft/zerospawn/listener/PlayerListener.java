@@ -24,13 +24,9 @@ public final class PlayerListener implements Listener {
         if (this.plugin.isCancelOnMove() && this.plugin.teleports().movedTooFar(player, event.getTo())) {
             this.plugin.teleports().cancel(player, "teleport-cancelled-move");
         }
-
     }
 
-    @EventHandler(
-            priority = EventPriority.MONITOR,
-            ignoreCancelled = true
-    )
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent event) {
         Entity var3 = event.getEntity();
         if (var3 instanceof Player player) {
@@ -38,7 +34,6 @@ public final class PlayerListener implements Listener {
                 this.plugin.teleports().cancel(player, "teleport-cancelled-damage");
             }
         }
-
     }
 
     @EventHandler
@@ -59,10 +54,8 @@ public final class PlayerListener implements Listener {
                     this.plugin.scheduler().teleport(player, spawn, PlayerTeleportEvent.TeleportCause.PLUGIN, () -> {
                     });
                 }
-
             }, 1L);
         }
-
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -72,7 +65,6 @@ public final class PlayerListener implements Listener {
             if (spawn != null) {
                 event.setRespawnLocation(spawn);
             }
-
         }
     }
 }
