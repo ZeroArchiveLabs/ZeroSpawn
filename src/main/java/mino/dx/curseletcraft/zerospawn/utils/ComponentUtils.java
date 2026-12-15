@@ -30,4 +30,10 @@ public final class ComponentUtils {
         }
         return plainText.serialize(component);
     }
+
+    public static Component concat(Component component1, Component component2) {
+        if (component1 == null) return component2;
+        if (component2 == null) return component1;
+        return component1.append(component2);
+    }
 }
