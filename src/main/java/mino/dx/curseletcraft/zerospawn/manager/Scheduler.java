@@ -90,6 +90,7 @@ public final class Scheduler {
             }
         } else {
             this.run(player, () -> {
+                @SuppressWarnings({"unchecked", "rawtypes"})
                 CompletableFuture<Boolean> result = (CompletableFuture)invoke(this.teleportAsync, player, to, cause);
                 result.thenAccept((success) -> {
                     if (Boolean.TRUE.equals(success)) {
@@ -110,15 +111,6 @@ public final class Scheduler {
             return method.invoke(target, args);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Folia call failed: " + method.getName(), e);
-        }
-    }
-
-    private static boolean classExists(String name) {
-        try {
-            Class.forName(name);
-            return true;
-        } catch (ClassNotFoundException var2) {
-            return false;
         }
     }
 
