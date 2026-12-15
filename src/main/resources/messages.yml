@@ -1,0 +1,28 @@
+# Colors: <green> <red> <yellow> ... and HEX like <color:#762daf>
+# Placeholders: {seconds} {time} {player} {version} {current} {link}
+# Set a message to "" to hide it
+prefix: "<dark_gray>[<gold>Spawn<dark_gray>] "
+
+players-only: "<red>Only players can use this command."
+no-permission: "<red>You don't have permission to do that."
+player-not-found: "<red>Player <yellow>{player} <red>is not online."
+
+teleport-start: "<yellow>Teleporting to spawn in <gold>{seconds}s<yellow>. Don't move!"
+teleport-done: "<green>Welcome to spawn!"
+teleport-cancelled-move: "<red>Teleport cancelled - you moved."
+teleport-cancelled-damage: "<red>Teleport cancelled - you took damage."
+already-teleporting: "<red>You are already being teleported."
+cooldown: "<red>You can use /spawn again in <yellow>{time}<red>."
+
+countdown-title: "<gold>Spawn"
+countdown-subtitle: "<yellow>Teleporting in <gold>{seconds}<yellow>..."
+countdown-action-bar: "<yellow>Teleporting in <gold>{seconds}s <white>- don't move"
+
+spawn-set: "<green>Spawn has been set to your location!"
+spawn-not-set: "<yellow>No spawn set yet - using the world spawn. Admins: use <gold>/setspawn<yellow>."
+teleported-other: "<green>Sent <yellow>{player} <green>to spawn."
+reloaded: "<green>Config reloaded."
+update-available: "<yellow>SetSpawn <gold>{version} <yellow>is out (you have {current}): <blue>{link}"
+
+time-minutes-seconds: "{m}m {s}s"
+time-seconds: "{s}s"

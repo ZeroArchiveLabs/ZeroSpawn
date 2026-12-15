@@ -1,0 +1,40 @@
+# ============================================
+#  SetSpawn - config
+#  After editing, type: /setspawn reload
+# ============================================
+
+teleport:
+  delay: 5 # Seconds before the player is teleported (0 = instant)
+  cooldown: 300 # Seconds before /spawn can be used again (0 = no cooldown)
+  cancel-on-move: true # Cancel the teleport when the player walks away
+  cancel-on-damage: true # Cancel the teleport when the player takes damage
+
+# Effects given while waiting for the teleport
+effects:
+  blindness: true
+  nausea: true
+
+# Countdown shown on the screen while waiting
+countdown:
+  title: true # Big title in the middle of the screen
+  action-bar: true # Small text above the hotbar
+
+# Sound and particles when the player arrives at spawn
+arrival:
+  sound: true
+  particles: true
+
+# Extra options
+spawn:
+  # /setspawn also sets the vanilla world spawn (compass, new players, respawn)
+  set-world-spawn: true
+  # Send players to spawn when they join:
+  #   first-join - only the first time they join the server
+  #   always     - every time they join (great for lobby / hub servers)
+  #   never      - don't teleport on join
+  teleport-on-join: first-join
+  # Send players to spawn when they respawn without a bed / respawn anchor
+  teleport-on-respawn: false
+
+# Tell admins (setspawn.update) when a new version is out on Modrinth
+update-checker: true
