@@ -23,19 +23,18 @@ public final class SetSpawnCommand implements BasicCommand {
     public void execute(@NonNull CommandSourceStack commandSourceStack, String @NonNull [] args) {
         CommandSender sender = commandSourceStack.getSender();
 
-        Messages msg = this.plugin.messages();
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("setspawn.reload")) {
-                msg.send(sender, "no-permission");
+                Messages.sendComponent(sender, "no-permission");
             } else {
                 this.plugin.reload();
-                this.plugin.messages().send(sender, "reloaded");
+                Messages.sendComponent(sender, "reloaded");
             }
         } else if (sender instanceof Player player) {
             this.plugin.spawnStore().set(player.getLocation());
-            msg.send(player, "spawn-set");
+            Messages.sendComponent(player, "spawn-set");
         } else {
-            msg.send(sender, "players-only");
+            Messages.sendComponent(sender, "players-only");
         }
     }
 

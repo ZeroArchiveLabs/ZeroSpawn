@@ -2,6 +2,8 @@ package mino.dx.curseletcraft.zerospawn.manager;
 
 import mino.dx.curseletcraft.zerospawn.ZeroSpawn;
 import mino.dx.curseletcraft.zerospawn.commons.Messages;
+import net.kyori.adventure.title.Title;
+import java.time.Duration;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -62,17 +64,16 @@ public final class TeleportManager {
     }
 
     public void start(Player player) {
-        Messages msg = this.plugin.messages();
         FileConfiguration config = this.plugin.getConfig();
         UUID id = player.getUniqueId();
         if (this.pending.containsKey(id)) {
-            msg.send(player, "already-teleporting");
+            Messages.sendComponent(player, "already-teleporting");
         } else {
             if (!player.hasPermission("setspawn.bypass.cooldown")) {
                 long cooldownMillis = config.getLong("teleport.cooldown", 300L) * 1000L;
                 long left = (this.lastUse.getOrDefault(id, 0L) + cooldownMillis - System.currentTimeMillis() + 999L) / 1000L;
                 if (left > 0L) {
-                    msg.send(player, "cooldown", "{time}", msg.formatTime(left));
+                    Messages.sendComponent(player, "cooldown", "{time}", Messages.withTimeFormat(left));
                     return;
                 }
             }
@@ -80,7 +81,7 @@ public final class TeleportManager {
             int delay = config.getInt("teleport.delay", 5);
             if (delay > 0 && !player.hasPermission("setspawn.bypass.delay")) {
                 this.addEffects(player, delay);
-                msg.send(player, "teleport-start", "{seconds}", String.valueOf(delay));
+                Messages.sendComponent(player, "teleport-start", "{seconds}", String.valueOf(delay));
                 this.showCountdown(player, delay);
                 int[] secondsLeft = new int[]{delay - 1};
                 Scheduler.Task task = this.plugin.scheduler().runTimer(player, () -> {
@@ -119,7 +120,7 @@ public final class TeleportManager {
             p.task().cancel();
             this.clearCountdown(player);
             if (reasonKey != null) {
-                this.plugin.messages().send(player, reasonKey);
+                Messages.sendComponent(player, reasonKey);
             }
 
         }
@@ -160,10 +161,9 @@ public final class TeleportManager {
                 }
 
                 this.arrivalEffects(player);
-                Messages msg = this.plugin.messages();
-                msg.send(player, "teleport-done");
+                Messages.sendComponent(player, "teleport-done");
                 if (this.plugin.spawnStore().get() == null && player.hasPermission("setspawn.set")) {
-                    msg.send(player, "spawn-not-set");
+                    Messages.sendComponent(player, "spawn-not-set");
                 }
 
             });
@@ -201,15 +201,18 @@ public final class TeleportManager {
     }
 
     private void showCountdown(Player player, int secondsLeft) {
-        Messages msg = this.plugin.messages();
         FileConfiguration config = this.plugin.getConfig();
         String seconds = String.valueOf(secondsLeft);
         if (config.getBoolean("countdown.title", true)) {
-            player.sendTitle(msg.get("countdown-title"), msg.get("countdown-subtitle", "{seconds}", seconds), 0, 25, 5);
+            player.showTitle(Title.title(
+                    Messages.getComponent("countdown-title"),
+                    Messages.getComponent("countdown-subtitle", "{seconds}", seconds),
+                    Title.Times.times(Duration.ZERO, Duration.ofMillis(1250), Duration.ofMillis(250))
+            ));
         }
 
         if (config.getBoolean("countdown.action-bar", true)) {
-            msg.actionBar(player, msg.get("countdown-action-bar", "{seconds}", seconds));
+            player.sendActionBar(Messages.getComponent("countdown-action-bar", "{seconds}", seconds));
         }
 
     }
@@ -235,11 +238,11 @@ public final class TeleportManager {
             }
 
             if (config.getBoolean("countdown.title", true)) {
-                player.resetTitle();
+                player.clearTitle();
             }
 
             if (config.getBoolean("countdown.action-bar", true)) {
-                this.plugin.messages().actionBar(player, "");
+                player.sendActionBar(net.kyori.adventure.text.Component.empty());
             }
 
         }
