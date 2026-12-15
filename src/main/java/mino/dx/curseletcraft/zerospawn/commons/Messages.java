@@ -15,28 +15,31 @@ import java.nio.charset.StandardCharsets;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+// todo đổi toàn bộ method sang static
 public final class Messages {
     private static final String FILE_NAME = "messages.yml";
     private static final Pattern HEX = Pattern.compile("&#([0-9a-fA-F]{6})");
     private final ZeroSpawn plugin;
     private YamlConfiguration messages = new YamlConfiguration();
 
+    private static File file;
+    private static YamlConfiguration config;
+
     public Messages(ZeroSpawn plugin) {
         this.plugin = plugin;
     }
 
-    public void load() {
-        File file = new File(this.plugin.getDataFolder(), "messages.yml");
-        if (!file.exists()) {
-            this.plugin.saveResource("messages.yml", false);
+    public static void initialize(ZeroSpawn plugin) {
+        Messages.file = new File(plugin.getDataFolder(), "messages.yml");
+        if (!Messages.file.exists()) {
+            plugin.saveResource("messages.yml", false);
         }
 
-        this.messages = YamlConfiguration.loadConfiguration(file);
-        InputStream defaults = this.plugin.getResource("messages.yml");
+        Messages.config = YamlConfiguration.loadConfiguration(Messages.file);
+        InputStream defaults = plugin.getResource("messages.yml");
         if (defaults != null) {
-            this.messages.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defaults, StandardCharsets.UTF_8)));
+            Messages.config.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(defaults, StandardCharsets.UTF_8)));
         }
-
     }
 
     public String get(String key, String... replacements) {

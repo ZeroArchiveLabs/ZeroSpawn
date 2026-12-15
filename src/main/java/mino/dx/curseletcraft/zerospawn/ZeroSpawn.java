@@ -28,7 +28,7 @@ public final class ZeroSpawn extends JavaPlugin {
             getLogger().info("Folia detected - using region schedulers.");
         }
 
-        Messages.initialize(); // định thay thế cho method load trong class Messages
+        Messages.initialize(this); // định thay thế cho method load trong class Messages
         PermissionManager.registerPermissions();
 
         this.saveDefaultConfig();
@@ -65,7 +65,6 @@ public final class ZeroSpawn extends JavaPlugin {
 
     public void reload() {
         this.reloadConfig();
-        this.messages.load();
         this.spawnStore.load();
     }
 
