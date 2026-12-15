@@ -6,6 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.potion.PotionEffect;
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.io.File;
+import java.io.IOException;
 
 public final class TeleportManager {
     private static final String ARRIVAL_SOUND = "minecraft:entity.enderman.teleport";
@@ -23,9 +26,39 @@ public final class TeleportManager {
     private final ZeroSpawn plugin;
     private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastUse = new ConcurrentHashMap<>();
+    private final File cooldownFile;
 
     public TeleportManager(ZeroSpawn plugin) {
         this.plugin = plugin;
+        this.cooldownFile = new File(plugin.getDataFolder(), "cooldowns.yml");
+        this.loadCooldowns();
+    }
+
+    // nạp cooldown từ lần chạy trước — cooldown sống qua restart/rejoin
+    private void loadCooldowns() {
+        this.lastUse.clear();
+        if (!this.cooldownFile.exists()) {
+            return;
+        }
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(this.cooldownFile);
+        for (String key : data.getKeys(false)) {
+            try {
+                this.lastUse.put(UUID.fromString(key), data.getLong(key));
+            } catch (IllegalArgumentException ignored) {
+                // key hỏng trong file, bỏ qua
+            }
+        }
+    }
+
+    // lưu cooldown xuống đĩa — gọi khi player quit và khi server tắt
+    public void saveCooldowns() {
+        YamlConfiguration data = new YamlConfiguration();
+        this.lastUse.forEach((id, time) -> data.set(id.toString(), time));
+        try {
+            data.save(this.cooldownFile);
+        } catch (IOException e) {
+            this.plugin.getLogger().severe("Could not save cooldowns.yml: " + e.getMessage());
+        }
     }
 
     public void start(Player player) {
@@ -184,12 +217,21 @@ public final class TeleportManager {
     private void clearCountdown(Player player) {
         if (player.isOnline()) {
             FileConfiguration config = this.plugin.getConfig();
+            // chỉ xóa effect mà plugin tự add (thời lượng ngắn đúng bằng delay),
+            // tránh đè lên effect mà player đã có sẵn từ nguồn khác
+            int ourTicks = (config.getInt("teleport.delay", 5) + 1) * 20 + 40;
             if (config.getBoolean("effects.blindness", true) && BLINDNESS != null) {
-                player.removePotionEffect(BLINDNESS);
+                PotionEffect current = player.getPotionEffect(BLINDNESS);
+                if (current != null && current.getDuration() <= ourTicks) {
+                    player.removePotionEffect(BLINDNESS);
+                }
             }
 
             if (config.getBoolean("effects.nausea", true) && NAUSEA != null) {
-                player.removePotionEffect(NAUSEA);
+                PotionEffect current = player.getPotionEffect(NAUSEA);
+                if (current != null && current.getDuration() <= ourTicks) {
+                    player.removePotionEffect(NAUSEA);
+                }
             }
 
             if (config.getBoolean("countdown.title", true)) {

@@ -21,6 +21,10 @@ public final class ZeroSpawn extends JavaPlugin {
 
     private boolean isFolia = false;
 
+    // cache config để không đọc YAML mỗi tick (xem PlayerListener)
+    private volatile boolean cancelOnMove = true;
+    private volatile boolean cancelOnDamage = true;
+
     @Override
     public void onEnable() {
         this.isFolia = ReflectionUtils.hasClass("io.papermc.paper.threadedregions.RegionizedServer");
@@ -60,11 +64,14 @@ public final class ZeroSpawn extends JavaPlugin {
     public void onDisable() {
         if (this.teleports != null) {
             this.teleports.cancelAll();
+            this.teleports.saveCooldowns();
         }
     }
 
     public void reload() {
         this.reloadConfig();
+        this.cancelOnMove = this.getConfig().getBoolean("teleport.cancel-on-move", true);
+        this.cancelOnDamage = this.getConfig().getBoolean("teleport.cancel-on-damage", true);
         this.spawnStore.load();
     }
 
@@ -86,5 +93,13 @@ public final class ZeroSpawn extends JavaPlugin {
 
     public boolean isFolia() {
         return isFolia;
+    }
+
+    public boolean isCancelOnMove() {
+        return this.cancelOnMove;
+    }
+
+    public boolean isCancelOnDamage() {
+        return this.cancelOnDamage;
     }
 }
